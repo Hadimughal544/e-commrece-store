@@ -1,36 +1,127 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# E-Commerce Store
+
+A production-ready full-stack e-commerce application built with Next.js 16, TypeScript, Tailwind CSS, shadcn/ui, Supabase, Prisma, Zustand, React Hook Form, and Zod.
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS v4 + shadcn/ui
+- **Database:** Supabase PostgreSQL + Prisma ORM
+- **Storage:** Supabase Storage
+- **Auth:** NextAuth v5 (Credentials + Google OAuth)
+- **State:** Zustand (cart, wishlist, filters, theme)
+- **Forms:** React Hook Form + Zod validation
 
 ## Getting Started
 
-First, run the development server:
+**No Docker required.** The app uses Supabase for PostgreSQL and file storage in the cloud.
+
+### 1. Clone and install
+
+```bash
+cd ecommerce-store
+npm install
+```
+
+### 2. Set up Supabase
+
+1. Create a project at [supabase.com](https://supabase.com)
+2. Go to **Settings → Database** and copy the **URI** connection string
+3. Paste it as `DATABASE_URL` in `.env` (replace the password placeholder)
+4. Create **public** storage buckets: `products`, `avatars`, `categories`
+5. Copy API keys from **Settings → API** into `.env`
+
+### 3. Configure environment
+
+```bash
+cp .env.example .env
+```
+
+Fill in all required values in `.env`.
+
+### 4. Set up database
+
+```bash
+npm run db:push
+npm run db:seed
+```
+
+### 5. Run development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Admin login:** `admin@store.com` / `admin123`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Features
 
-## Learn More
+### Customer
+- Homepage with hero, featured products, categories, new arrivals, best sellers
+- Product catalog with search, filters, sorting, pagination
+- Product details with image zoom, variants, reviews
+- Shopping cart and wishlist (persisted locally)
+- Checkout with coupon support and Cash on Delivery
+- User account with profile, orders, settings
+- Dark mode support
 
-To learn more about Next.js, take a look at the following resources:
+### Admin
+- Dashboard with sales, orders, products, users stats
+- Product CRUD with multi-image upload
+- Category CRUD with image upload
+- Order management with status updates
+- User role management
+- Coupon management
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Auth
+- Sign up / Sign in / Sign out
+- Email verification
+- Forgot / Reset password
+- Google OAuth
+- Protected routes with middleware
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+### Vercel
+1. Push to GitHub
+2. Import project in Vercel
+3. Add environment variables from `.env.example`
+4. Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Supabase
+- Database and storage are hosted on Supabase
+- Run migrations: `npx prisma migrate deploy`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```
+src/
+├── app/           # Next.js App Router pages
+├── components/    # React components
+├── actions/       # Server actions
+├── lib/           # Auth, Prisma, Supabase, utilities
+├── hooks/         # Custom React hooks
+├── store/         # Zustand stores
+├── types/         # TypeScript types
+├── schemas/       # Zod validation schemas
+├── services/      # Business logic
+└── utils/         # Helper functions
+prisma/
+├── schema.prisma  # Database schema
+└── seed.ts        # Seed data
+```
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start dev server |
+| `npm run build` | Production build |
+| `npm run db:generate` | Generate Prisma client |
+| `npm run db:migrate` | Run migrations |
+| `npm run db:push` | Push schema to DB |
+| `npm run db:seed` | Seed database |
+| `npm run db:studio` | Open Prisma Studio |

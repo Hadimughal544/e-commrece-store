@@ -1,47 +1,60 @@
-import { supabaseAdmin, STORAGE_BUCKETS, type StorageBucket } from "./supabase";
+import "server-only";
+import { cloudinary, extractPublicIdFromUrl, type StorageFolder } from "./cloudinary";
+
+export type { StorageFolder };
+export { STORAGE_FOLDERS } from "./cloudinary";
 
 export async function uploadImage(
-  bucket: StorageBucket,
+  folder: StorageFolder,
   file: File,
   path?: string
 ): Promise<{ url: string; path: string }> {
-  const ext = file.name.split(".").pop() ?? "jpg";
-  const filePath = path ?? `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const publicId = path ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-  const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+  const result = await new Promise<{ secure_url: string; public_id: string }>(
+    (resolve, reject) => {
+      cloudinary.uploader
+        .upload_stream(
+          {
+            folder: `store/${folder}`,
+            public_id: publicId,
+            resource_type: "image",
+            overwrite: false,
+          },
+          (error, uploadResult) => {
+            if (error || !uploadResult) {
+              reject(error ?? new Error("Upload failed"));
+              return;
+            }
+            resolve({
+              secure_url: uploadResult.secure_url,
+              public_id: uploadResult.public_id,
+            });
+          }
+        )
+        .end(buffer);
+    }
+  );
 
-  const { error } = await supabaseAdmin.storage.from(bucket).upload(filePath, buffer, {
-    contentType: file.type,
-    upsert: false,
-  });
-
-  if (error) throw new Error(error.message);
-
-  const { data } = supabaseAdmin.storage.from(bucket).getPublicUrl(filePath);
-  return { url: data.publicUrl, path: filePath };
+  return { url: result.secure_url, path: result.public_id };
 }
 
 export async function uploadMultipleImages(
-  bucket: StorageBucket,
+  folder: StorageFolder,
   files: File[]
 ): Promise<{ url: string; path: string }[]> {
-  return Promise.all(files.map((file) => uploadImage(bucket, file)));
+  return Promise.all(files.map((file) => uploadImage(folder, file)));
 }
 
-export async function deleteImage(bucket: StorageBucket, path: string): Promise<void> {
-  const { error } = await supabaseAdmin.storage.from(bucket).remove([path]);
-  if (error) throw new Error(error.message);
+export async function deleteImage(_folder: StorageFolder, publicId: string): Promise<void> {
+  await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
 }
 
-export function getPublicUrl(bucket: StorageBucket, path: string): string {
-  const { data } = supabaseAdmin.storage.from(bucket).getPublicUrl(path);
-  return data.publicUrl;
+export function getPublicUrl(_folder: StorageFolder, publicId: string): string {
+  return cloudinary.url(publicId, { secure: true });
 }
 
-export function extractPathFromUrl(url: string, bucket: StorageBucket): string | null {
-  const marker = `/storage/v1/object/public/${bucket}/`;
-  const index = url.indexOf(marker);
-  if (index === -1) return null;
-  return url.slice(index + marker.length);
+export function extractPathFromUrl(url: string, _folder?: StorageFolder): string | null {
+  return extractPublicIdFromUrl(url);
 }

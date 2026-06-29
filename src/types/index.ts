@@ -50,3 +50,19 @@ export interface DashboardStats {
   productsCount: number;
   usersCount: number;
 }
+
+export interface RevenueDataPoint {
+  date: string;
+  revenue: number;
+  orders: number;
+}
+
+export interface StatusCount {
+  status: string;
+  count: number;
+}
+
+export interface DashboardAnalytics {
+  revenueByDay: RevenueDataPoint[];
+  ordersByStatus: StatusCount[];
+}

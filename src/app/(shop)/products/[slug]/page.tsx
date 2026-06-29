@@ -1,17 +1,11 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ProductDetails } from "@/components/products/product-details";
-import { ProductCard } from "@/components/products/product-card";
+import { ProductGrid } from "@/components/products/product-grid";
 import { ProductReviews } from "@/components/products/product-reviews";
+import { Container, Section, SectionTitle } from "@/components/store";
 import { getProductBySlug, getRelatedProducts } from "@/services/product-service";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +16,7 @@ interface ProductPageProps {
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Product Not Found" };
+  if (!product) return { title: "Not Found" };
 
   return {
     title: product.name,
@@ -43,49 +37,41 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const related = await getRelatedProducts(product.categoryId, product.id);
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <Breadcrumb className="mb-6">
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/">Home</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/products">Products</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{product.name}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+    <>
+      <Container className="py-6">
+        <nav className="text-small text-muted-foreground flex items-center gap-2">
+          <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
+          <span>/</span>
+          <Link href="/products" className="hover:text-foreground transition-colors">Shop</Link>
+          <span>/</span>
+          <span className="text-foreground truncate">{product.name}</span>
+        </nav>
+      </Container>
 
-      <ProductDetails
-        product={{
-          ...product,
-          avgRating: product.avgRating,
-          reviewCount: product.reviews.length,
-        }}
-      />
+      <Section className="!pt-0 !pb-12 md:!pb-16">
+        <ProductDetails
+          product={{
+            ...product,
+            avgRating: product.avgRating,
+            reviewCount: product.reviews.length,
+          }}
+        />
+      </Section>
 
-      <div className="mt-16">
+      <Section variant="muted" className="!py-12 md:!py-16">
         <ProductReviews
           productId={product.id}
           reviews={product.reviews}
           avgRating={product.avgRating}
         />
-      </div>
+      </Section>
 
       {related.length > 0 && (
-        <section className="mt-16">
-          <h2 className="text-2xl font-bold mb-6">Related Products</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
+        <Section>
+          <SectionTitle title="You may also like" href="/products" />
+          <ProductGrid products={related} />
+        </Section>
       )}
-    </div>
+    </>
   );
 }

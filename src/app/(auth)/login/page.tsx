@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
+import { FadeIn } from "@/components/motion";
+import { Container } from "@/components/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { loginAction } from "@/actions/auth-actions";
 
@@ -22,7 +23,7 @@ export default function LoginPage() {
     const formData = new FormData(e.currentTarget);
     const result = await loginAction(formData);
     if (result.success) {
-      toast.success("Welcome back!");
+      toast.success("Welcome back");
       router.push("/");
       router.refresh();
     } else {
@@ -32,57 +33,44 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <Link href="/" className="text-2xl font-bold mb-2 inline-block">
-            Store<span className="text-primary">.</span>
-          </Link>
-          <CardTitle>Welcome back</CardTitle>
-          <CardDescription>Sign in to your account</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" required />
-            </div>
-            <div>
-              <div className="flex justify-between">
-                <Label htmlFor="password">Password</Label>
-                <Link href="/forgot-password" className="text-sm text-primary hover:underline">
-                  Forgot password?
-                </Link>
-              </div>
-              <Input id="password" name="password" type="password" required />
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in..." : "Sign In"}
-            </Button>
-          </form>
-
-          <div className="relative my-6">
-            <Separator />
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">
-              OR
-            </span>
+    <div className="min-h-screen flex items-center bg-surface">
+      <Container className="py-16 w-full">
+        <FadeIn className="max-w-md mx-auto">
+          <div className="text-center mb-10">
+            <Link href="/" className="text-2xl font-bold tracking-[-0.04em]">STORE</Link>
+            <h1 className="text-section-title mt-8">Sign in</h1>
+            <p className="text-muted-foreground mt-2">Welcome back to your account</p>
           </div>
-
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => signIn("google", { callbackUrl: "/" })}
-          >
-            Continue with Google
-          </Button>
-        </CardContent>
-        <CardFooter className="justify-center">
-          <p className="text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link href="/register" className="text-primary hover:underline">Sign up</Link>
+          <div className="premium-card p-8">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" name="email" type="email" required className="h-12 rounded-xl" />
+              </div>
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <Label htmlFor="password">Password</Label>
+                  <Link href="/forgot-password" className="text-small text-primary hover:underline">Forgot?</Link>
+                </div>
+                <Input id="password" name="password" type="password" required className="h-12 rounded-xl" />
+              </div>
+              <Button type="submit" className="btn-premium w-full h-12" disabled={loading}>
+                {loading ? "Signing in..." : "Sign in"}
+              </Button>
+            </form>
+            <div className="relative my-8">
+              <Separator />
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-3 text-xs text-muted-foreground">OR</span>
+            </div>
+            <Button variant="outline" className="w-full h-12 rounded-full font-semibold" onClick={() => signIn("google", { callbackUrl: "/" })}>
+              Continue with Google
+            </Button>
+          </div>
+          <p className="text-center text-small text-muted-foreground mt-8">
+            New here? <Link href="/register" className="text-primary font-semibold hover:underline">Create account</Link>
           </p>
-        </CardFooter>
-      </Card>
+        </FadeIn>
+      </Container>
     </div>
   );
 }

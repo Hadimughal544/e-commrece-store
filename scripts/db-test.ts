@@ -11,9 +11,10 @@ async function main() {
     console.error("Database connection failed:");
     console.error(error instanceof Error ? error.message : error);
     console.error("\nTips:");
-    console.error("- Copy the URI from Supabase → Settings → Database");
+    console.error("- Copy the connection string from Neon → Dashboard → Connection Details");
+    console.error("- Use the pooled connection string for DATABASE_URL");
+    console.error("- Add ?sslmode=require if not included");
     console.error("- URL-encode special characters in password (@ → %40)");
-    console.error("- Use the Session pooler string if direct connection fails");
     process.exit(1);
   } finally {
     await pool.end();

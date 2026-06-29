@@ -29,7 +29,7 @@ export async function createOrderAction(
       city: formData.get("city"),
       state: formData.get("state"),
       zipCode: formData.get("zipCode"),
-      country: formData.get("country"),
+      country: "Pakistan" as const,
       phone: formData.get("phone"),
     };
 

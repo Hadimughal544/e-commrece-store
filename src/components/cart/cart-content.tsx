@@ -2,96 +2,112 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { FadeIn } from "@/components/motion";
 import { useCartStore } from "@/store/cart-store";
-import { formatPrice } from "@/utils";
+import { formatPrice, cloudinaryUrl } from "@/utils";
 
 export function CartContent() {
   const { items, updateQuantity, removeItem, getTotal } = useCartStore();
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <ShoppingBag className="h-16 w-16 text-muted-foreground mb-4" />
-        <h2 className="text-xl font-semibold">Your cart is empty</h2>
-        <p className="text-muted-foreground mt-2">Add some products to get started</p>
-        <Button asChild className="mt-6">
-          <Link href="/products">Continue Shopping</Link>
-        </Button>
-      </div>
+      <FadeIn className="flex flex-col items-center justify-center py-24 text-center premium-card">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-primary mb-6">
+          <ShoppingBag className="h-9 w-9" />
+        </div>
+        <h2 className="text-card-title text-xl">Your bag is empty</h2>
+        <p className="text-muted-foreground mt-2 max-w-sm">Discover curated pieces waiting for a new home.</p>
+        <Link href="/products" className="btn-premium h-12 px-8 mt-8 inline-flex items-center text-sm">
+          Continue shopping
+          <ArrowRight className="ml-2 h-4 w-4" />
+        </Link>
+      </FadeIn>
     );
   }
 
   const total = getTotal();
 
   return (
-    <div className="grid gap-8 lg:grid-cols-3">
+    <div className="grid gap-10 lg:grid-cols-3 lg:gap-12">
       <div className="lg:col-span-2 space-y-4">
-        {items.map((item) => (
-          <Card key={item.productId}>
-            <CardContent className="flex gap-4 p-4">
-              <Link href={`/products/${item.slug}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md bg-muted">
-                <Image src={item.image} alt={item.name} fill className="object-cover" sizes="96px" />
-              </Link>
-              <div className="flex flex-1 flex-col justify-between">
-                <div>
-                  <Link href={`/products/${item.slug}`} className="font-medium hover:text-primary">
-                    {item.name}
-                  </Link>
-                  <p className="text-sm text-muted-foreground mt-1">{formatPrice(item.price)}</p>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center border rounded-md">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => updateQuantity(item.productId, item.quantity - 1)}>
-                      <Minus className="h-3 w-3" />
-                    </Button>
-                    <span className="w-8 text-center text-sm">{item.quantity}</span>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => updateQuantity(item.productId, item.quantity + 1)}>
-                      <Plus className="h-3 w-3" />
-                    </Button>
+        <AnimatePresence mode="popLayout">
+          {items.map((item) => (
+            <motion.div
+              key={item.productId}
+              layout
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.3 }}
+            >
+              <div className="premium-card flex gap-5 p-5 sm:p-6">
+                <Link href={`/products/${item.slug}`} className="relative h-28 w-24 sm:h-32 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-surface">
+                  <Image
+                    src={cloudinaryUrl(item.image, "w_240,h_300,c_fill,q_auto,f_auto")}
+                    alt={item.name}
+                    fill
+                    className="object-cover"
+                    sizes="112px"
+                  />
+                </Link>
+                <div className="flex flex-1 flex-col justify-between min-w-0">
+                  <div>
+                    <Link href={`/products/${item.slug}`} className="text-card-title hover:text-primary transition-colors line-clamp-2">
+                      {item.name}
+                    </Link>
+                    <p className="text-small text-muted-foreground mt-1">{formatPrice(item.price)}</p>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <span className="font-semibold">{formatPrice(item.price * item.quantity)}</span>
-                    <Button variant="ghost" size="icon" onClick={() => removeItem(item.productId)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
+                  <div className="flex items-center justify-between mt-4 gap-3">
+                    <div className="flex items-center border border-border rounded-full">
+                      <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" onClick={() => updateQuantity(item.productId, item.quantity - 1)}>
+                        <Minus className="h-3.5 w-3.5" />
+                      </Button>
+                      <span className="w-10 text-center text-sm font-medium">{item.quantity}</span>
+                      <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" onClick={() => updateQuantity(item.productId, item.quantity + 1)}>
+                        <Plus className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="font-bold">{formatPrice(item.price * item.quantity)}</span>
+                      <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => removeItem(item.productId)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        ))}
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
 
-      <div>
-        <Card>
-          <CardContent className="p-6 space-y-4">
-            <h2 className="text-lg font-semibold">Order Summary</h2>
-            <Separator />
+      <div className="lg:sticky lg:top-28 lg:self-start">
+        <div className="premium-card p-6 sm:p-8 space-y-6">
+          <h2 className="text-card-title text-xl">Order summary</h2>
+          <div className="space-y-3 text-small">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Subtotal</span>
-              <span className="font-semibold">{formatPrice(total)}</span>
+              <span className="font-medium">{formatPrice(total)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Shipping</span>
-              <span className="text-green-600">Free</span>
+              <span className="text-primary font-medium">Free</span>
             </div>
-            <Separator />
-            <div className="flex justify-between text-lg font-bold">
-              <span>Total</span>
-              <span>{formatPrice(total)}</span>
-            </div>
-            <Button asChild className="w-full" size="lg">
-              <Link href="/checkout">Proceed to Checkout</Link>
-            </Button>
-            <Button asChild variant="outline" className="w-full">
-              <Link href="/products">Continue Shopping</Link>
-            </Button>
-          </CardContent>
-        </Card>
+          </div>
+          <div className="border-t border-border pt-4 flex justify-between items-baseline">
+            <span className="font-semibold">Total</span>
+            <span className="text-2xl font-bold">{formatPrice(total)}</span>
+          </div>
+          <Link href="/checkout" className="btn-premium h-14 w-full flex items-center justify-center text-sm">
+            Proceed to checkout
+          </Link>
+          <Link href="/products" className="block text-center text-small text-muted-foreground hover:text-primary transition-colors">
+            Continue shopping
+          </Link>
+        </div>
       </div>
     </div>
   );

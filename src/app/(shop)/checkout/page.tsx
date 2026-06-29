@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
+import { PageHeader, Section } from "@/components/store";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -7,9 +8,11 @@ export const metadata: Metadata = {
 
 export default function CheckoutPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Checkout</h1>
-      <CheckoutForm />
-    </div>
+    <>
+      <PageHeader title="Checkout" subtitle="Complete your order securely" />
+      <Section className="!py-12 md:!py-16">
+        <CheckoutForm />
+      </Section>
+    </>
   );
 }

@@ -1,10 +1,14 @@
-import { getDashboardStats } from "@/services/order-service";
+import { getDashboardStats, getDashboardAnalytics } from "@/services/order-service";
+import { DashboardCharts } from "@/components/admin/dashboard-charts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DollarSign, Package, ShoppingCart, Users } from "lucide-react";
 import { formatPrice } from "@/utils";
 
 export default async function AdminDashboardPage() {
-  const stats = await getDashboardStats();
+  const [stats, analytics] = await Promise.all([
+    getDashboardStats(),
+    getDashboardAnalytics(),
+  ]);
 
   const cards = [
     { title: "Total Sales", value: formatPrice(stats.totalSales), icon: DollarSign },
@@ -31,6 +35,7 @@ export default async function AdminDashboardPage() {
           </Card>
         ))}
       </div>
+      <DashboardCharts analytics={analytics} />
     </div>
   );
 }

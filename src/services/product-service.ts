@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { ProductFilters, PaginatedResult } from "@/types";
 import type { Prisma } from "@/generated/prisma/client";
+import { serializeProduct, serializeProducts } from "@/utils/serialize";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -71,7 +72,7 @@ export async function getProducts(filters: ProductFilters = {}) {
         ? product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length
         : 0;
     const { reviews, ...rest } = product;
-    return { ...rest, avgRating, reviewCount: reviews.length };
+    return serializeProduct({ ...rest, avgRating, reviewCount: reviews.length });
   });
 
   return {
@@ -102,24 +103,26 @@ export async function getProductBySlug(slug: string) {
       ? product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length
       : 0;
 
-  return { ...product, avgRating };
+  return serializeProduct({ ...product, avgRating });
 }
 
 export async function getFeaturedProducts(limit = 8) {
-  return prisma.product.findMany({
+  const products = await prisma.product.findMany({
     where: { featured: true },
     take: limit,
     include: { category: true, reviews: { select: { rating: true } } },
     orderBy: { createdAt: "desc" },
   });
+  return serializeProducts(products);
 }
 
 export async function getNewArrivals(limit = 8) {
-  return prisma.product.findMany({
+  const products = await prisma.product.findMany({
     take: limit,
     include: { category: true, reviews: { select: { rating: true } } },
     orderBy: { createdAt: "desc" },
   });
+  return serializeProducts(products);
 }
 
 export async function getBestSellers(limit = 8) {
@@ -141,24 +144,25 @@ export async function getBestSellers(limit = 8) {
       include: { category: true, reviews: { select: { rating: true } } },
     });
 
-    return productIds
+    return serializeProducts(productIds
       .map((id) => products.find((p) => p.id === id))
-      .filter(Boolean) as typeof products;
+      .filter(Boolean) as typeof products);
   } catch {
     return getFeaturedProducts(limit);
   }
 }
 
 export async function getRelatedProducts(categoryId: string, productId: string, limit = 4) {
-  return prisma.product.findMany({
+  const products = await prisma.product.findMany({
     where: { categoryId, id: { not: productId } },
     take: limit,
     include: { category: true, reviews: { select: { rating: true } } },
   });
+  return serializeProducts(products);
 }
 
 export async function searchProducts(query: string, limit = 10) {
-  return prisma.product.findMany({
+  const products = await prisma.product.findMany({
     where: {
       OR: [
         { name: { contains: query, mode: "insensitive" } },
@@ -169,4 +173,5 @@ export async function searchProducts(query: string, limit = 10) {
     take: limit,
     include: { category: true },
   });
+  return serializeProducts(products);
 }

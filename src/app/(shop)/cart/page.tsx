@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { CartContent } from "@/components/cart/cart-content";
+import { PageHeader, Section } from "@/components/store";
 
 export const metadata: Metadata = {
-  title: "Shopping Cart",
+  title: "Shopping Bag",
 };
 
 export default function CartPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Shopping Cart</h1>
-      <CartContent />
-    </div>
+    <>
+      <PageHeader title="Your bag" subtitle="Review your selected pieces" />
+      <Section className="!py-12 md:!py-16">
+        <CartContent />
+      </Section>
+    </>
   );
 }

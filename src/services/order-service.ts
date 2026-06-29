@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import type { DashboardStats } from "@/types";
+import type { DashboardStats, DashboardAnalytics, RevenueDataPoint, StatusCount } from "@/types";
 import { OrderStatus } from "@/generated/prisma/client";
+import { subDays, format, startOfDay } from "date-fns";
 
 export async function getDashboardStats(): Promise<DashboardStats> {
   const [orders, productsCount, usersCount] = await Promise.all([
@@ -22,7 +23,57 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   };
 }
 
-export async function getAllOrders(page = 1, limit = 10) {
+export async function getDashboardAnalytics(): Promise<DashboardAnalytics> {
+  const thirtyDaysAgo = startOfDay(subDays(new Date(), 29));
+
+  const [recentOrders, statusGroups] = await Promise.all([
+    prisma.order.findMany({
+      where: {
+        createdAt: { gte: thirtyDaysAgo },
+        status: { not: OrderStatus.CANCELLED },
+      },
+      select: { total: true, createdAt: true },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.order.groupBy({
+      by: ["status"],
+      _count: { status: true },
+    }),
+  ]);
+
+  const dayMap = new Map<string, { revenue: number; orders: number }>();
+
+  for (let i = 0; i < 30; i++) {
+    const day = format(startOfDay(subDays(new Date(), 29 - i)), "yyyy-MM-dd");
+    dayMap.set(day, { revenue: 0, orders: 0 });
+  }
+
+  for (const order of recentOrders) {
+    const day = format(startOfDay(order.createdAt), "yyyy-MM-dd");
+    const entry = dayMap.get(day);
+    if (entry) {
+      entry.revenue += Number(order.total);
+      entry.orders += 1;
+    }
+  }
+
+  const revenueByDay: RevenueDataPoint[] = Array.from(dayMap.entries()).map(
+    ([date, { revenue, orders }]) => ({
+      date: format(new Date(date), "MMM d"),
+      revenue,
+      orders,
+    })
+  );
+
+  const ordersByStatus: StatusCount[] = statusGroups.map((g) => ({
+    status: g.status,
+    count: g._count.status,
+  }));
+
+  return { revenueByDay, ordersByStatus };
+}
+
+export async function getAllOrders(page = 1, limit = 20) {
   const [items, total] = await Promise.all([
     prisma.order.findMany({
       skip: (page - 1) * limit,

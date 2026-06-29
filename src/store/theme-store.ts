@@ -18,7 +18,7 @@ function applyThemeToDocument(theme: Theme) {
   return resolved;
 }
 
-export const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem("${STORAGE_KEY}");var t="system";if(s){var p=JSON.parse(s);t=(p.state&&p.state.theme)||"system"}var d=document.documentElement;var dark=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);d.classList.toggle("dark",dark)}catch(e){}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem("${STORAGE_KEY}");var t="light";if(s){var p=JSON.parse(s);t=(p.state&&p.state.theme)||"light"}var d=document.documentElement;var dark=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);d.classList.toggle("dark",dark)}catch(e){}})();`;
 
 interface ThemeState {
   theme: Theme;
@@ -29,7 +29,7 @@ interface ThemeState {
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
-      theme: "system",
+      theme: "light",
       resolvedTheme: "light",
       setTheme: (theme) => {
         const resolved = applyThemeToDocument(theme);
@@ -62,7 +62,6 @@ export function initThemeListeners() {
   return () => media.removeEventListener("change", handler);
 }
 
-/** Drop-in replacement for next-themes useTheme hook */
 export function useTheme() {
   const theme = useThemeStore((s) => s.theme);
   const resolvedTheme = useThemeStore((s) => s.resolvedTheme);

@@ -51,8 +51,8 @@ export const authConfig: NextAuthConfig = {
     async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id!;
-        token.role = user.role;
-        token.avatar = user.avatar;
+        token.role = (user as { role?: "ADMIN" | "CUSTOMER" }).role ?? "CUSTOMER";
+        token.avatar = user.avatar ?? user.image ?? null;
       }
 
       if (trigger === "update" && session) {

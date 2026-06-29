@@ -40,10 +40,13 @@ export const shippingAddressSchema = z.object({
   fullName: z.string().min(2, "Full name is required"),
   address: z.string().min(5, "Address is required"),
   city: z.string().min(2, "City is required"),
-  state: z.string().min(2, "State is required"),
-  zipCode: z.string().min(3, "Zip code is required"),
-  country: z.string().min(2, "Country is required"),
-  phone: z.string().min(10, "Valid phone number is required"),
+  state: z.string().min(2, "Province is required"),
+  zipCode: z.string().min(3, "Postal code is required"),
+  country: z.literal("Pakistan"),
+  phone: z
+    .string()
+    .min(10, "Valid phone number is required")
+    .regex(/^[0-9+\-\s()]{10,15}$/, "Enter a valid Pakistani phone number"),
 });
 
 export const checkoutSchema = z.object({

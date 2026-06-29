@@ -1,5 +1,5 @@
 import NextAuth from "next-auth";
-import { PrismaAdapter } from "@auth/prisma-adapter";
+import { CustomPrismaAdapter } from "@/lib/prisma-adapter";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
@@ -26,7 +26,7 @@ declare module "next-auth" {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
-  adapter: PrismaAdapter(prisma),
+  adapter: CustomPrismaAdapter(),
   providers: [
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -71,15 +71,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     ...authConfig.callbacks,
     async signIn({ user, account }) {
-      if (account?.provider === "google") {
+      if (account?.provider === "google" && user.email) {
         const existing = await prisma.user.findUnique({
-          where: { email: user.email! },
+          where: { email: user.email },
         });
-        if (existing && !existing.emailVerified) {
+        if (existing) {
           await prisma.user.update({
             where: { id: existing.id },
-            data: { emailVerified: new Date() },
+            data: {
+              emailVerified: existing.emailVerified ?? new Date(),
+              ...(user.image && !existing.avatar ? { avatar: user.image } : {}),
+            },
           });
+          await Promise.all([
+            prisma.cart.upsert({
+              where: { userId: existing.id },
+              update: {},
+              create: { userId: existing.id },
+            }),
+            prisma.wishlist.upsert({
+              where: { userId: existing.id },
+              update: {},
+              create: { userId: existing.id },
+            }),
+          ]);
         }
       }
       return true;

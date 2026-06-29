@@ -1,9 +1,8 @@
 import { Pool, type PoolConfig } from "pg";
 
 /**
- * Builds pg Pool config for Supabase / cloud PostgreSQL.
- * - Enables SSL for Supabase hosts (required on Windows)
- * - Password must be URL-encoded in DATABASE_URL (@ → %40, etc.)
+ * PostgreSQL pool config for Neon and other cloud providers.
+ * DATABASE_URL should use Neon's pooled connection string with ?sslmode=require
  */
 export function getPoolConfig(): PoolConfig {
   const connectionString = process.env.DATABASE_URL;
@@ -12,12 +11,15 @@ export function getPoolConfig(): PoolConfig {
     throw new Error("DATABASE_URL is not set");
   }
 
-  const isSupabase = connectionString.includes("supabase.co");
+  const needsSsl =
+    connectionString.includes("neon.tech") ||
+    connectionString.includes("sslmode=require") ||
+    process.env.NODE_ENV === "production";
 
   return {
     connectionString,
     max: 10,
-    ...(isSupabase && {
+    ...(needsSsl && {
       ssl: { rejectUnauthorized: false },
     }),
   };
